@@ -35,6 +35,15 @@ Sistema de chamados (ordens de serviço), projeto integrador do curso de Desenvo
 | GET /api/chamados?ordem= | Ordem: Prioridade, MaisRecentes, MaisAntigos ou Titulo |
 | PUT /api/chamados/{id} | Edita com concorrência otimista (o corpo traz versaoEsperada; versão desatualizada responde 409) |
 
+### Páginas Blazor (componentes Razor, Módulo 5)
+
+| Rota | Componente | O que faz |
+|---|---|---|
+| `/atendimento` | `Components/Pages/Atendimento.razor` | Fila interativa (InteractiveServer): busca, iniciar, resolver e cancelar sem recarregar |
+| `/modos` | `Components/Pages/Modos.razor` | O mesmo `Contador` renderizado de forma estática e interativa, lado a lado |
+
+Razor Pages e Blazor convivem na mesma aplicação: `MapRazorPages()` e `MapRazorComponents<App>()` no `Program.cs`, o mesmo `site.css` e o mesmo `ChamadoServico`.
+
 ## Decisões
 - .NET 10 (LTS) como alvo, com suporte até 14/11/2028.
 - Solução no formato .slnx (padrão do SDK 10).
@@ -49,3 +58,6 @@ Sistema de chamados (ordens de serviço), projeto integrador do curso de Desenvo
 - Partial para o que só exibe, View Component para o que busca dados, Tag Helper para marcação repetida (`_CamposChamado`, `ResumoStatus`, `<selo>`).
 - Páginas de status só fora de `/api`: `UseWhen` cria um ramo do pipeline para a API continuar respondendo JSON.
 - API sob `/api` com `MapGroup` e um filtro único de exceções de domínio, para não disputar a rota `/Chamados` com as páginas.
+- Blazor no mesmo projeto Web: as Razor Pages ficam com os formulários de cadastro; a fila de atendimento, que muda o tempo todo, vira um componente interativo no servidor (`InteractiveServer`). Nenhum projeto novo.
+- Interatividade por página, não global: só `/atendimento` declara `@rendermode InteractiveServer`. O resto continua estático, sem conexão aberta com o servidor.
+- Componente pede, página executa: `CartaoChamado` só avisa a página por `EventCallback<PedidoTransicao>`; quem chama o `ChamadoServico` e trata as exceções é `Atendimento.razor`.

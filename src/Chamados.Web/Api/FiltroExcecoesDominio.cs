@@ -4,7 +4,7 @@ namespace Chamados.Web.Api;
 
 /// <summary>
 /// Traduz exceções do domínio em respostas HTTP padronizadas (RFC 9457, Problem Details)
-/// para todos os endpoints do grupo /api.
+/// para todos os endpoints do grupo /api. Substitui os try/catch repetidos do Módulo 2.
 /// </summary>
 public sealed class FiltroExcecoesDominio : IEndpointFilter
 {
@@ -23,6 +23,16 @@ public sealed class FiltroExcecoesDominio : IEndpointFilter
         {
             return TypedResults.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict,
                 title: "Transição de status inválida");
+        }
+        catch (ConcorrenciaException ex)
+        {
+            return TypedResults.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict,
+                title: "Chamado alterado por outra pessoa");
+        }
+        catch (ChamadoEncerradoException ex)
+        {
+            return TypedResults.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict,
+                title: "Chamado encerrado");
         }
         catch (ArgumentException ex)
         {

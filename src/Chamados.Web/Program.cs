@@ -32,7 +32,8 @@ builder.Services.AddScoped<ChamadoServico>();
 builder.Services.AddRazorPages()
     .AddMvcOptions(options =>
     {
-        // Erros de conversão do model binding vêm em inglês por padrão.
+        // Erros de conversão do model binding ("abc" num campo numérico, valor fora do enum)
+        // acontecem antes das Data Annotations e vêm em inglês por padrão.
         var mensagens = options.ModelBindingMessageProvider;
         mensagens.SetAttemptedValueIsInvalidAccessor((valor, campo) => $"O valor '{valor}' não é válido para {campo}.");
         mensagens.SetValueIsInvalidAccessor(valor => $"O valor '{valor}' não é válido.");
@@ -65,9 +66,17 @@ app.Use(async (contexto, proximo) =>
 if (!app.Environment.IsDevelopment())
 {
     // Em produção: página de erro genérica (sem stack trace) e HSTS.
+    // Em Development o ASP.NET Core já mostra a página de exceção do desenvolvedor.
     app.UseExceptionHandler("/Erro");
     app.UseHsts();
 }
+
+// Respostas de erro sem corpo (404 de rota inexistente, NotFound() de uma página, 400)
+// são reexecutadas em /Erro/{código}, com o layout do site. Só fora de /api:
+// a API continua respondendo JSON, nunca HTML.
+app.UseWhen(
+    contexto => !contexto.Request.Path.StartsWithSegments("/api"),
+    ramo => ramo.UseStatusCodePagesWithReExecute("/Erro/{0}"));
 
 app.UseHttpsRedirection();
 app.UseRouting();

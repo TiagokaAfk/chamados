@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace Chamados.Web.Pages.Chamados;
 
 /// <summary>
-/// Detalhe e mudança de status. Uma página, três formulários, três handlers nomeados.
+/// Detalhe e mudança de status. Uma página, três formulários, três handlers nomeados:
+/// asp-page-handler="Iniciar" chama OnPostIniciarAsync, e assim por diante.
 /// </summary>
 public sealed class DetalhesModel(ChamadoServico servico) : PageModel
 {
@@ -64,6 +65,12 @@ public sealed class DetalhesModel(ChamadoServico servico) : PageModel
                 ModelState.AddModelError(string.Empty,
                     $"O chamado está {ex.Atual.Rotulo().ToLowerInvariant()} e não pode passar para " +
                     $"{ex.Pretendido.Rotulo().ToLowerInvariant()}. A página foi atualizada.");
+            }
+            catch (ConcorrenciaException)
+            {
+                // Módulo 7: o banco recusou a gravação porque outra pessoa alterou o chamado antes.
+                ModelState.AddModelError(string.Empty,
+                    "Outra pessoa alterou este chamado ao mesmo tempo. A página foi atualizada; tente de novo.");
             }
             catch (ArgumentException ex)
             {
